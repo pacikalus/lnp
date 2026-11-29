@@ -30,6 +30,8 @@ import androidx.media3.extractor.DefaultExtractorsFactory;
 import androidx.media3.extractor.mkv.MatroskaExtractor;
 import androidx.media3.ui.PlayerView;
 
+import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.NextRenderersFactory;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -85,6 +87,28 @@ public class PlayerActivity extends AppCompatActivity {
             return;
         }
         ExoPlayer.Builder builder = new ExoPlayer.Builder(this);
+
+        // Hardware video + bundled FFmpeg software audio decoders (AC3/DTS/E-AC3,
+        // which this box can't decode natively). EXTENSION_RENDERER_MODE_ON keeps
+        // hardware decoders first (so 4K video stays hardware); the audio sink
+        // refuses AC3/DTS passthrough so those fall through to FFmpeg -> stereo PCM.
+        NextRenderersFactory renderers = new NextRenderersFactory(this) {
+            @Override
+            protected AudioSink buildAudioSink(Context context, boolean enableFloatOutput,
+                                               boolean enableAudioTrackPlaybackParams) {
+                // No-context builder so our stereo-only capabilities are pinned and
+                // NOT overridden by the dynamic AudioCapabilitiesReceiver (the box
+                // advertises 5.1 but can't open it). This forces a proper 5.1->stereo
+                // downmix of FFmpeg-decoded AC3/DTS, which the box CAN output.
+                return new DefaultAudioSink.Builder()
+                        .setAudioCapabilities(AudioCapabilities.DEFAULT_AUDIO_CAPABILITIES)
+                        .build();
+            }
+        };
+        renderers.setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON);
+        renderers.setEnableDecoderFallback(true);
+        builder.setRenderersFactory(renderers);
+
         builder.setLoadControl(new DefaultLoadControl.Builder()
                 .setBufferDurationsMs(
                         /* minBufferMs= */ 15000,
