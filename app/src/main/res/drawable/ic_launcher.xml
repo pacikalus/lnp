@@ -1,0 +1,56 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+
+    <!-- Tile background: indigo gradient -->
+    <path android:pathData="M0,0h512v512h-512z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="0" android:startY="0"
+                android:endX="512" android:endY="512">
+                <item android:offset="0" android:color="#FF241552" />
+                <item android:offset="1" android:color="#FF0C0A22" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Iris: violet radial -->
+    <path android:pathData="M256,158 a98,98 0 1,0 0,196 a98,98 0 1,0 0,-196 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="256" android:centerY="232"
+                android:gradientRadius="112">
+                <item android:offset="0" android:color="#FFC79BFF" />
+                <item android:offset="1" android:color="#FF6D28D9" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Eye almond outline -->
+    <path
+        android:pathData="M86,256 Q256,128 426,256 Q256,384 86,256 Z"
+        android:fillColor="#00000000"
+        android:strokeColor="#EAF0FF"
+        android:strokeWidth="17"
+        android:strokeLineJoin="round" />
+
+    <!-- Gemini: two bold bars (twin pupils) -->
+    <path android:pathData="M226,196 L226,316"
+        android:strokeColor="#FF2FE6FF" android:strokeWidth="22" android:strokeLineCap="round" />
+    <path android:pathData="M286,196 L286,316"
+        android:strokeColor="#FF2FE6FF" android:strokeWidth="22" android:strokeLineCap="round" />
+
+    <!-- Gemini: overhanging curved caps -->
+    <path android:pathData="M208,192 Q256,164 304,192"
+        android:fillColor="#00000000"
+        android:strokeColor="#FF2FE6FF" android:strokeWidth="20" android:strokeLineCap="round" />
+    <path android:pathData="M208,320 Q256,348 304,320"
+        android:fillColor="#00000000"
+        android:strokeColor="#FF2FE6FF" android:strokeWidth="20" android:strokeLineCap="round" />
+
+</vector>

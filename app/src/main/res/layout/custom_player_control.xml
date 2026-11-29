@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Custom Media3 controller: transport controls pinned to a bottom bar -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:orientation="vertical"
+        android:background="#CC000000"
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="14dp">
+
+        <!-- progress row -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <TextView
+                android:id="@id/exo_position"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="#FFFFFFFF"
+                android:textSize="14sp"
+                android:includeFontPadding="false"
+                android:text="0:00" />
+
+            <androidx.media3.ui.DefaultTimeBar
+                android:id="@id/exo_progress"
+                android:layout_width="0dp"
+                android:layout_height="26dp"
+                android:layout_weight="1"
+                android:layout_marginStart="12dp"
+                android:layout_marginEnd="12dp" />
+
+            <TextView
+                android:id="@id/exo_duration"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="#FFFFFFFF"
+                android:textSize="14sp"
+                android:includeFontPadding="false"
+                android:text="0:00" />
+
+        </LinearLayout>
+
+        <!-- transport buttons row -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:layout_marginTop="6dp">
+
+            <ImageButton android:id="@id/exo_prev"
+                style="@style/ExoStyledControls.Button.Center.Previous" />
+
+            <ImageButton android:id="@id/exo_rew"
+                style="@style/ExoStyledControls.Button.Center.RewWithAmount" />
+
+            <ImageButton android:id="@id/exo_play_pause"
+                style="@style/ExoStyledControls.Button.Center.PlayPause" />
+
+            <ImageButton android:id="@id/exo_ffwd"
+                style="@style/ExoStyledControls.Button.Center.FfwdWithAmount" />
+
+            <ImageButton android:id="@id/exo_next"
+                style="@style/ExoStyledControls.Button.Center.Next" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+</FrameLayout>
