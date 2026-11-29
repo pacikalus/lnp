@@ -74,6 +74,18 @@
             <ImageButton android:id="@id/exo_next"
                 style="@style/ExoStyledControls.Button.Center.Next" />
 
+            <Button android:id="@+id/btn_audio"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:text="🔊 Audio"
+                android:textColor="#FFFFFFFF"
+                android:textAllCaps="false"
+                android:background="@drawable/button_bg"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:layout_marginStart="18dp"
+                android:focusable="true" />
+
         </LinearLayout>
 
     </LinearLayout>
