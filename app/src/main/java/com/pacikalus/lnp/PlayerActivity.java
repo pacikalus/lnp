@@ -10,6 +10,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.media3.common.C;
 import androidx.media3.common.Format;
 import androidx.media3.common.MediaItem;
+import androidx.media3.common.MimeTypes;
 import androidx.media3.common.Player;
 import androidx.media3.common.TrackSelectionOverride;
 import androidx.media3.common.Tracks;
@@ -106,11 +107,7 @@ public class PlayerActivity extends AppCompatActivity {
         // hand it off to VLC, which decodes everything and speaks smb:// natively.
         player.addListener(new Player.Listener() {
             @Override public void onPlayerError(androidx.media3.common.PlaybackException error) {
-                int idx = player.getCurrentMediaItemIndex();
-                MediaEntry e = (PlaylistHolder.items != null
-                        && idx >= 0 && idx < PlaylistHolder.items.size())
-                        ? PlaylistHolder.items.get(idx) : null;
-                openInVlc(e);
+                openInVlc(-1); // let libVLC use the default audio track
             }
         });
 
@@ -132,23 +129,33 @@ public class PlayerActivity extends AppCompatActivity {
         player.prepare();
     }
 
-    /** Lets the user pick among multiple audio tracks (e.g. different languages). */
+    /** Lets the user pick among audio tracks. Tracks ExoPlayer can't decode
+     *  (AC3/DTS, marked "VLC") hand off to the in-app libVLC engine on that track. */
     private void showAudioMenu() {
         if (player == null) return;
         Tracks tracks = player.getCurrentTracks();
         final List<Tracks.Group> groups = new ArrayList<>();
         final List<Integer> indexes = new ArrayList<>();
-        final List<String> labels = new ArrayList<>();
+        final List<Boolean> supported = new ArrayList<>();
+        final List<Integer> ordinals = new ArrayList<>(); // position among ALL audio tracks
+        final List<CharSequence> labels = new ArrayList<>();
         int checked = -1;
+        int ordinal = 0;
 
         for (Tracks.Group g : tracks.getGroups()) {
             if (g.getType() != C.TRACK_TYPE_AUDIO) continue;
             for (int i = 0; i < g.length; i++) {
-                if (!g.isTrackSupported(i)) continue;
+                // "supported" here means ExoPlayer can actually OUTPUT it on this box.
+                // AC3/DTS/TrueHD claim support via passthrough but fail at runtime,
+                // so route them to libVLC too.
+                boolean sup = g.isTrackSupported(i)
+                        && !isPassthroughCodec(g.getTrackFormat(i).sampleMimeType);
                 if (g.isTrackSelected(i)) checked = labels.size();
-                groups.add(g);
-                indexes.add(i);
-                labels.add(audioLabel(g.getTrackFormat(i), labels.size()));
+                String lbl = audioLabel(g.getTrackFormat(i), ordinal);
+                if (!sup) lbl += "   (VLC)";
+                groups.add(g); indexes.add(i); supported.add(sup);
+                ordinals.add(ordinal); labels.add(lbl);
+                ordinal++;
             }
         }
 
@@ -160,19 +167,35 @@ public class PlayerActivity extends AppCompatActivity {
                 .setSingleChoiceItems(labels.toArray(new CharSequence[0]), checked,
                         new android.content.DialogInterface.OnClickListener() {
                             @Override public void onClick(android.content.DialogInterface d, int which) {
-                                if (player != null) {
+                                d.dismiss();
+                                if (player == null) return;
+                                if (supported.get(which)) {
                                     TrackSelectionOverride ov = new TrackSelectionOverride(
                                             groups.get(which).getMediaTrackGroup(), indexes.get(which));
                                     player.setTrackSelectionParameters(
                                             player.getTrackSelectionParameters().buildUpon()
                                                     .setOverrideForType(ov)
                                                     .build());
+                                } else {
+                                    // ExoPlayer can't decode this one -> play it in libVLC.
+                                    openInVlc(ordinals.get(which));
                                 }
-                                d.dismiss();
                             }
                         })
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
+    }
+
+    /** Codecs the box can't reliably output (passthrough fails) -> use libVLC. */
+    private static boolean isPassthroughCodec(String mime) {
+        return MimeTypes.AUDIO_AC3.equals(mime)
+                || MimeTypes.AUDIO_E_AC3.equals(mime)
+                || MimeTypes.AUDIO_E_AC3_JOC.equals(mime)
+                || MimeTypes.AUDIO_AC4.equals(mime)
+                || MimeTypes.AUDIO_DTS.equals(mime)
+                || MimeTypes.AUDIO_DTS_HD.equals(mime)
+                || MimeTypes.AUDIO_DTS_EXPRESS.equals(mime)
+                || MimeTypes.AUDIO_TRUEHD.equals(mime);
     }
 
     private String audioLabel(Format f, int index) {
@@ -197,16 +220,18 @@ public class PlayerActivity extends AppCompatActivity {
         Toast.makeText(this, s, Toast.LENGTH_SHORT).show();
     }
 
-    /** Falls back to the in-app libVLC engine for formats ExoPlayer can't decode. */
-    private void openInVlc(@Nullable MediaEntry e) {
+    /** Falls back to the in-app libVLC engine for formats ExoPlayer can't decode.
+     *  audioOrdinal >= 0 asks libVLC to start on that audio track. */
+    private void openInVlc(int audioOrdinal) {
         int idx = (player != null) ? player.getCurrentMediaItemIndex() : 0;
         try {
             android.content.Intent i = new android.content.Intent(this, VlcPlayerActivity.class);
             i.putExtra(VlcPlayerActivity.EXTRA_START_INDEX, idx);
+            i.putExtra(VlcPlayerActivity.EXTRA_AUDIO_ORDINAL, audioOrdinal);
             startActivity(i);
             finish();
         } catch (Exception ex) {
-            toast("Can't play this file" + (e != null ? ": " + e.name : ""));
+            toast("Can't play this file");
         }
     }
 

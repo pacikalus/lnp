@@ -1,6 +1,6 @@
 package com.pacikalus.lnp;
 
-import android.content.Intent;
+import android.content.DialogInterface;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -9,6 +9,7 @@ import android.view.View;
 import android.widget.TextView;
 
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import org.videolan.libvlc.LibVLC;
@@ -27,6 +28,7 @@ import java.util.List;
 public class VlcPlayerActivity extends AppCompatActivity {
 
     public static final String EXTRA_START_INDEX = "start_index";
+    public static final String EXTRA_AUDIO_ORDINAL = "audio_ordinal";
 
     private VLCVideoLayout videoLayout;
     private TextView status;
@@ -39,6 +41,8 @@ public class VlcPlayerActivity extends AppCompatActivity {
     private int index = 0;
     private final Handler ui = new Handler(Looper.getMainLooper());
     private boolean released = false;
+    private boolean hinted = false;
+    private int pendingAudioOrdinal = -1;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -52,6 +56,7 @@ public class VlcPlayerActivity extends AppCompatActivity {
         items.addAll(PlaylistHolder.items);
         index = getIntent().getIntExtra(EXTRA_START_INDEX, 0);
         if (index < 0 || index >= items.size()) index = 0;
+        pendingAudioOrdinal = getIntent().getIntExtra(EXTRA_AUDIO_ORDINAL, -1);
 
         ArrayList<String> options = new ArrayList<>();
         options.add("--network-caching=1500");
@@ -69,6 +74,14 @@ public class VlcPlayerActivity extends AppCompatActivity {
                         break;
                     case MediaPlayer.Event.Playing:
                         showStatus(null);
+                        if (!hinted) { hinted = true; showToast("MENU = audio track"); }
+                        if (pendingAudioOrdinal >= 0) {
+                            final int ord = pendingAudioOrdinal;
+                            pendingAudioOrdinal = -1;
+                            ui.postDelayed(new Runnable() {
+                                @Override public void run() { applyAudioOrdinal(ord); }
+                            }, 400);
+                        }
                         break;
                     case MediaPlayer.Event.EndReached:
                         ui.post(new Runnable() { @Override public void run() { playNext(); } });
@@ -156,9 +169,58 @@ public class VlcPlayerActivity extends AppCompatActivity {
             case KeyEvent.KEYCODE_MEDIA_PREVIOUS:
                 playPrev();
                 return true;
+            case KeyEvent.KEYCODE_MENU:
+            case KeyEvent.KEYCODE_INFO:
+            case KeyEvent.KEYCODE_CAPTIONS:
+                showAudioMenu();
+                return true;
             default:
                 return super.onKeyDown(keyCode, event);
         }
+    }
+
+    /** Selects the Nth real audio track (as ordered in the file), used when the
+     *  user picked an ExoPlayer-unsupported track before handing off to libVLC. */
+    private void applyAudioOrdinal(int ordinal) {
+        if (player == null) return;
+        MediaPlayer.TrackDescription[] tracks = player.getAudioTracks();
+        if (tracks == null) return;
+        int n = 0;
+        for (MediaPlayer.TrackDescription t : tracks) {
+            if (t.id < 0) continue; // skip the "Disable" entry
+            if (n == ordinal) { player.setAudioTrack(t.id); return; }
+            n++;
+        }
+    }
+
+    /** Switch among the file's audio tracks (e.g. different languages). */
+    private void showAudioMenu() {
+        if (player == null) return;
+        MediaPlayer.TrackDescription[] tracks = player.getAudioTracks();
+        if (tracks == null || tracks.length == 0) { showToast("No audio tracks"); return; }
+
+        final int[] ids = new int[tracks.length];
+        CharSequence[] names = new CharSequence[tracks.length];
+        int current = player.getAudioTrack();
+        int checked = -1;
+        for (int i = 0; i < tracks.length; i++) {
+            ids[i] = tracks[i].id;
+            names[i] = tracks[i].name != null ? tracks[i].name : ("Track " + tracks[i].id);
+            if (tracks[i].id == current) checked = i;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle("Audio track")
+                .setSingleChoiceItems(names, checked, new DialogInterface.OnClickListener() {
+                    @Override public void onClick(DialogInterface d, int which) {
+                        if (player != null) {
+                            player.setAudioTrack(ids[which]);
+                            showToast(names[which].toString());
+                        }
+                        d.dismiss();
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
     }
 
     private void releasePlayer() {
