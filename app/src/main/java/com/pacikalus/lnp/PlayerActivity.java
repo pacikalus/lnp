@@ -224,22 +224,16 @@ public class PlayerActivity extends AppCompatActivity {
         Toast.makeText(this, s, Toast.LENGTH_SHORT).show();
     }
 
-    private static final String VLC_PKG = "org.videolan.vlc";
-
-    /** Hands the current file to VLC (installed on the box) for formats we can't decode. */
+    /** Falls back to the in-app libVLC engine for formats ExoPlayer can't decode. */
     private void openInVlc(@Nullable MediaEntry e) {
-        if (e == null) { finish(); return; }
+        int idx = (player != null) ? player.getCurrentMediaItemIndex() : 0;
         try {
-            android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_VIEW);
-            i.setPackage(VLC_PKG);
-            i.setDataAndType(e.uri, "video/*");
-            i.putExtra("title", e.name);
-            i.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
-                    | android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+            android.content.Intent i = new android.content.Intent(this, VlcPlayerActivity.class);
+            i.putExtra(VlcPlayerActivity.EXTRA_START_INDEX, idx);
             startActivity(i);
             finish();
         } catch (Exception ex) {
-            toast("Can't play this format (needs VLC). " + e.name);
+            toast("Can't play this file" + (e != null ? ": " + e.name : ""));
         }
     }
 

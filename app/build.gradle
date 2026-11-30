@@ -11,9 +11,12 @@ android {
         applicationId "com.pacikalus.lnp"
         minSdk 23
         targetSdk 30
-        versionCode 16
-        versionName "0.16"
+        versionCode 17
+        versionName "0.17"
         multiDexEnabled true
+        ndk {
+            abiFilters 'armeabi-v7a', 'arm64-v8a'
+        }
     }
 
     buildTypes {
@@ -45,6 +48,8 @@ dependencies {
     implementation 'androidx.media3:media3-datasource:1.7.1'
     // Prebuilt FFmpeg software decoders (AC3, DTS, E-AC3, DivX, etc.) for Media3.
     implementation 'io.github.anilbeesetti:nextlib-media3ext:1.7.1-0.9.0'
+    // libVLC engine: in-app fallback player for anything ExoPlayer can't decode.
+    implementation 'org.videolan.android:libvlc-all:3.6.5'
 
     // SMB / CIFS client for network shares
     implementation 'com.hierynomus:smbj:0.12.2'

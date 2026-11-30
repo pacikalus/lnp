@@ -79,13 +79,18 @@ public class MainActivity extends AppCompatActivity implements FavoriteAdapter.L
         Intent b = new Intent(this, BrowseActivity.class);
         b.putExtra(BrowseActivity.EXTRA_TITLE, f.label);
         if (f.isSmb()) {
-            // Make this favorite's credentials (if any) available to the SMB layer.
+            // Make this favorite's credentials (if any) available to the SMB layer
+            // (smbj) and to the in-app VLC fallback engine.
             SmbConnect.register(f.host, f.username, f.password, f.domain);
+            PlaylistHolder.smbUser = f.username;
+            PlaylistHolder.smbPass = f.password;
+            PlaylistHolder.smbDomain = f.domain;
             b.putExtra(BrowseActivity.EXTRA_MODE, BrowseActivity.MODE_SMB);
             b.putExtra(BrowseActivity.EXTRA_SMB_HOST, f.host);
             b.putExtra(BrowseActivity.EXTRA_SMB_SHARE, f.share);
             b.putExtra(BrowseActivity.EXTRA_SMB_PATH, f.path);
         } else {
+            PlaylistHolder.smbUser = PlaylistHolder.smbPass = PlaylistHolder.smbDomain = "";
             b.putExtra(BrowseActivity.EXTRA_MODE, BrowseActivity.MODE_LOCAL);
             b.putExtra(BrowseActivity.EXTRA_TREE_URI, f.treeUri);
         }

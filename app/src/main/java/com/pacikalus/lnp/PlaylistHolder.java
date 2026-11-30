@@ -11,6 +11,8 @@ import java.util.List;
 public final class PlaylistHolder {
     public static List<MediaEntry> items = new ArrayList<>();
     public static String title = "Local Network Play";
+    // SMB credentials for the current source (used by the in-app VLC fallback).
+    public static String smbUser = "", smbPass = "", smbDomain = "";
 
     private PlaylistHolder() {}
 
