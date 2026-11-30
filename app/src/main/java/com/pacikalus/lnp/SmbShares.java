@@ -1,4 +1,4 @@
-package com.mike.folderplay;
+package com.pacikalus.lnp;
 
 import android.util.Log;
 
@@ -55,7 +55,7 @@ public final class SmbShares {
             }
             session.close();
         } catch (Throwable t) {
-            Log.w("FolderPlaySMB", "SRVSVC share enum failed for " + host + ": " + t);
+            Log.w("LNP-SMB", "SRVSVC share enum failed for " + host + ": " + t);
             if (looksLikeAuth(t)) auth = true;
         }
 

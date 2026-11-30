@@ -1,4 +1,4 @@
-package com.mike.folderplay;
+package com.pacikalus.lnp;
 
 import org.json.JSONException;
 import org.json.JSONObject;

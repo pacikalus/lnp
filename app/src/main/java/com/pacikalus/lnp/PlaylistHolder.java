@@ -1,4 +1,4 @@
-package com.mike.folderplay;
+package com.pacikalus.lnp;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -10,7 +10,7 @@ import java.util.List;
  */
 public final class PlaylistHolder {
     public static List<MediaEntry> items = new ArrayList<>();
-    public static String title = "FolderPlay";
+    public static String title = "Local Network Play";
 
     private PlaylistHolder() {}
 

@@ -1,4 +1,4 @@
-package com.mike.folderplay;
+package com.pacikalus.lnp;
 
 import android.view.LayoutInflater;
 import android.view.View;

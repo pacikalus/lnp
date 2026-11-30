@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">FolderPlay</string>
+    <string name="app_name">Local Network Play</string>
+    <string name="app_short">LNP</string>
     <string name="open_local">Open Local / USB Folder</string>
     <string name="open_smb">Open Network Share (SMB)</string>
     <string name="smb_soon">Network shares arrive in the next stage.</string>

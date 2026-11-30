@@ -1,4 +1,4 @@
-package com.mike.folderplay;
+package com.pacikalus.lnp;
 
 /** One row in the folder browser: a subfolder to enter/play, or a playable file. */
 public class DirEntry {

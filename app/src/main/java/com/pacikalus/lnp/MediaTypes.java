@@ -1,4 +1,4 @@
-package com.mike.folderplay;
+package com.pacikalus.lnp;
 
 import java.util.Arrays;
 import java.util.HashSet;

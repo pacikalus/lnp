@@ -1,4 +1,4 @@
-package com.mike.folderplay;
+package com.pacikalus.lnp;
 
 import android.net.Uri;
 import android.util.Log;
@@ -63,7 +63,7 @@ public final class SmbScanner {
             }
         } catch (Exception e) {
             SmbConnect.invalidate(host, shareName);
-            Log.e("FolderPlaySMB", "list failed for \\\\" + host + "\\" + shareName + "\\" + path, e);
+            Log.e("LNP-SMB", "list failed for \\\\" + host + "\\" + shareName + "\\" + path, e);
             String msg = e.getMessage();
             return new ListResult(dirs, "Could not reach \\\\" + host + "\\" + shareName
                     + (msg != null ? "  (" + msg + ")" : ""));
@@ -118,7 +118,7 @@ public final class SmbScanner {
 
         } catch (Exception e) {
             SmbConnect.invalidate(host, shareName);
-            Log.e("FolderPlaySMB", "scan failed for \\\\" + host + "\\" + shareName, e);
+            Log.e("LNP-SMB", "scan failed for \\\\" + host + "\\" + shareName, e);
             String msg = e.getMessage();
             return new Result(out, "Could not reach \\\\" + host + "\\" + shareName
                     + (msg != null ? "  (" + msg + ")" : ""));

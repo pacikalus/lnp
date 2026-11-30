@@ -3,16 +3,16 @@ plugins {
 }
 
 android {
-    namespace 'com.mike.folderplay'
+    namespace 'com.pacikalus.lnp'
     compileSdk 35
     buildToolsVersion '35.0.0'
 
     defaultConfig {
-        applicationId "com.mike.folderplay"
+        applicationId "com.pacikalus.lnp"
         minSdk 23
         targetSdk 30
-        versionCode 13
-        versionName "0.13"
+        versionCode 14
+        versionName "0.14"
         multiDexEnabled true
     }
 
