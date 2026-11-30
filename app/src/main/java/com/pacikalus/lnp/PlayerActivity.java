@@ -36,6 +36,7 @@ public class PlayerActivity extends AppCompatActivity {
 
     private PlayerView playerView;
     private ExoPlayer player;
+    private android.widget.TextView trackTitle, trackArtist;
 
     private int startIndex = 0;
     private boolean isSmb = false;
@@ -50,6 +51,9 @@ public class PlayerActivity extends AppCompatActivity {
         playerView = findViewById(R.id.player);
         startIndex = getIntent().getIntExtra(EXTRA_START_INDEX, 0);
         isSmb = getIntent().getBooleanExtra(EXTRA_IS_SMB, false);
+
+        trackTitle = playerView.findViewById(R.id.track_title);
+        trackArtist = playerView.findViewById(R.id.track_artist);
 
         View audioBtn = playerView.findViewById(R.id.btn_audio);
         if (audioBtn != null) {
@@ -113,6 +117,9 @@ public class PlayerActivity extends AppCompatActivity {
             @Override public void onPlayerError(androidx.media3.common.PlaybackException error) {
                 openInVlc(-1); // let libVLC use the default audio track
             }
+            @Override public void onMediaMetadataChanged(androidx.media3.common.MediaMetadata md) {
+                updateNowPlaying(md);
+            }
         });
 
         List<MediaItem> mediaItems = new ArrayList<>();
@@ -131,6 +138,34 @@ public class PlayerActivity extends AppCompatActivity {
         player.setMediaItems(mediaItems, window, position);
         player.setPlayWhenReady(savedPlayWhenReady);
         player.prepare();
+        updateNowPlaying(player.getMediaMetadata());
+    }
+
+    /** Shows the current track's title (and artist, if tagged) on the bottom bar.
+     *  Falls back to the file name when the file has no title tag. */
+    private void updateNowPlaying(androidx.media3.common.MediaMetadata md) {
+        if (trackTitle == null) return;
+        CharSequence title = md != null ? md.title : null;
+        CharSequence artist = md != null ? md.artist : null;
+        if (title == null || title.length() == 0) title = currentFileName();
+        trackTitle.setText(title);
+        if (artist != null && artist.length() > 0) {
+            trackArtist.setText(artist);
+            trackArtist.setVisibility(View.VISIBLE);
+        } else {
+            trackArtist.setVisibility(View.GONE);
+        }
+    }
+
+    private CharSequence currentFileName() {
+        MediaItem item = player != null ? player.getCurrentMediaItem() : null;
+        if (item == null || item.localConfiguration == null) return "";
+        String s = item.localConfiguration.uri.getLastPathSegment();
+        if (s == null) return "";
+        try { s = android.net.Uri.decode(s); } catch (Exception ignore) {}
+        int dot = s.lastIndexOf('.');
+        if (dot > 0) s = s.substring(0, dot);
+        return s;
     }
 
     /** Lets the user pick among audio tracks. Tracks ExoPlayer can't decode
