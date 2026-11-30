@@ -102,6 +102,10 @@ public class PlayerActivity extends AppCompatActivity {
         player = builder.build();
         playerView.setPlayer(player);
         playerView.setKeepScreenOn(true);
+        // Audio files: show the embedded cover art (ID3 picture) when present,
+        // otherwise a music-note placeholder instead of a black screen.
+        playerView.setDefaultArtwork(
+                androidx.core.content.ContextCompat.getDrawable(this, R.drawable.ic_audio));
 
         // If our player can't handle a file (e.g. AC3/DTS audio, DivX in .avi),
         // hand it off to VLC, which decodes everything and speaks smb:// natively.
