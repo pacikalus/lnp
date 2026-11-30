@@ -60,6 +60,19 @@
             android:focusable="true" />
 
         <Button
+            android:id="@+id/btnSave"
+            android:layout_width="wrap_content"
+            android:layout_height="52dp"
+            android:text="@string/save_playlist"
+            android:textColor="@color/text_primary"
+            android:textAllCaps="false"
+            android:background="@drawable/button_bg"
+            android:paddingStart="18dp"
+            android:paddingEnd="18dp"
+            android:layout_marginEnd="12dp"
+            android:focusable="true" />
+
+        <Button
             android:id="@+id/btnView"
             android:layout_width="wrap_content"
             android:layout_height="52dp"

@@ -40,6 +40,10 @@
             android:exported="false" />
 
         <activity
+            android:name=".PlaylistActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".PlayerActivity"
             android:exported="false"
             android:launchMode="singleTop"

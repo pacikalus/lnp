@@ -39,7 +39,11 @@ public class FavoriteAdapter extends RecyclerView.Adapter<FavoriteAdapter.VH> {
     public void onBindViewHolder(@NonNull VH h, int position) {
         final Favorite f = items.get(position);
         h.label.setText(f.label);
-        if (f.isSmb()) {
+        if (f.isPlaylist()) {
+            h.icon.setImageResource(R.drawable.ic_playlist);
+            int n = f.items == null ? 0 : f.items.size();
+            h.subtitle.setText(h.subtitle.getResources().getString(R.string.playlist_tracks, n));
+        } else if (f.isSmb()) {
             h.icon.setImageResource(R.drawable.ic_smb);
             String sub = "smb://" + f.host + "/" + f.share
                     + (f.path == null || f.path.isEmpty() ? "" : "/" + f.path);

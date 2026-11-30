@@ -75,6 +75,12 @@ public class MainActivity extends AppCompatActivity implements FavoriteAdapter.L
 
     @Override
     public void onOpen(Favorite f) {
+        if (f.isPlaylist()) {
+            Intent p = new Intent(this, PlaylistActivity.class);
+            p.putExtra(PlaylistActivity.EXTRA_ID, f.id);
+            startActivity(p);
+            return;
+        }
         Intent b = new Intent(this, BrowseActivity.class);
         b.putExtra(BrowseActivity.EXTRA_TITLE, f.label);
         if (f.isSmb()) {

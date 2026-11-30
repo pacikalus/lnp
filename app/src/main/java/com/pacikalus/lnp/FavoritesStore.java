@@ -54,6 +54,18 @@ public final class FavoritesStore {
         saveAll(list);
     }
 
+    public void update(Favorite f) {
+        List<Favorite> list = getAll();
+        for (int i = 0; i < list.size(); i++) {
+            if (list.get(i).id.equals(f.id)) { list.set(i, f); saveAll(list); return; }
+        }
+    }
+
+    public Favorite get(String id) {
+        for (Favorite f : getAll()) if (f.id.equals(id)) return f;
+        return null;
+    }
+
     public void remove(String id) {
         List<Favorite> list = getAll();
         for (int i = list.size() - 1; i >= 0; i--) {

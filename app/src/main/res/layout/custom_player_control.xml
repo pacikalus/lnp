@@ -74,6 +74,9 @@
             <ImageButton android:id="@id/exo_next"
                 style="@style/ExoStyledControls.Button.Center.Next" />
 
+            <ImageButton android:id="@id/exo_shuffle"
+                style="@style/ExoStyledControls.Button.Bottom.Shuffle" />
+
             <Button android:id="@+id/btn_audio"
                 android:layout_width="wrap_content"
                 android:layout_height="48dp"

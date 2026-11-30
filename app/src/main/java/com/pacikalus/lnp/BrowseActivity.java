@@ -8,9 +8,12 @@ import android.os.Looper;
 import android.provider.DocumentsContract;
 import android.view.View;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -46,6 +49,7 @@ public class BrowseActivity extends AppCompatActivity implements BrowseEntryAdap
     private Button btnView;
     private Button btnPlayFolder;
     private Button btnUp;
+    private Button btnSave;
 
     private BrowseEntryAdapter adapter;
     private final List<DirEntry> entries = new ArrayList<>();
@@ -80,6 +84,7 @@ public class BrowseActivity extends AppCompatActivity implements BrowseEntryAdap
         btnView = findViewById(R.id.btnView);
         btnPlayFolder = findViewById(R.id.btnPlayAll);
         btnUp = findViewById(R.id.btnUp);
+        btnSave = findViewById(R.id.btnSave);
 
         adapter = new BrowseEntryAdapter(entries, this);
         applyLayoutManager();
@@ -93,6 +98,9 @@ public class BrowseActivity extends AppCompatActivity implements BrowseEntryAdap
         });
         btnUp.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { goUp(); }
+        });
+        btnSave.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { promptSavePlaylist(); }
         });
 
         String mode = getIntent().getStringExtra(EXTRA_MODE);
@@ -221,9 +229,11 @@ public class BrowseActivity extends AppCompatActivity implements BrowseEntryAdap
         startPlayScan(cur.key, cur.label);
     }
 
-    // --- Recursive scan of one selected folder, then play ---
+    // --- Recursive scan of one selected folder, for play or save ---
 
-    private void startPlayScan(final String key, final String label) {
+    private interface ScanDone { void onScan(List<MediaEntry> found, String error); }
+
+    private void scanFolder(final String key, final String label, final ScanDone cb) {
         status.setVisibility(View.VISIBLE);
         status.setText(R.string.scanning);
         final int token = ++loadToken;
@@ -257,19 +267,68 @@ public class BrowseActivity extends AppCompatActivity implements BrowseEntryAdap
                 ui.post(new Runnable() {
                     @Override public void run() {
                         if (cancelled || token != loadToken) return;
-                        if (found.isEmpty()) {
-                            status.setVisibility(View.VISIBLE);
-                            status.setText(error != null ? error : getString(R.string.no_media));
-                        } else {
-                            PlaylistHolder.set(label, found);
-                            launchPlayer(0);
-                            // Restore the listing state when the user returns.
-                            loadLevel();
-                        }
+                        cb.onScan(found, error);
                     }
                 });
             }
-        }, "play-scan").start();
+        }, "folder-scan").start();
+    }
+
+    private void startPlayScan(final String key, final String label) {
+        scanFolder(key, label, new ScanDone() {
+            @Override public void onScan(List<MediaEntry> found, String error) {
+                if (found.isEmpty()) {
+                    status.setVisibility(View.VISIBLE);
+                    status.setText(error != null ? error : getString(R.string.no_media));
+                } else {
+                    PlaylistHolder.set(label, found);
+                    launchPlayer(0);
+                    loadLevel(); // restore listing when the user returns
+                }
+            }
+        });
+    }
+
+    // --- Save the current folder as a playlist ---
+
+    private void promptSavePlaylist() {
+        final Level cur = stack.peek();
+        if (cur == null) return;
+        final EditText in = new EditText(this);
+        in.setText(cur.label);
+        in.setSelection(in.getText().length());
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.save_playlist_title)
+                .setView(in)
+                .setPositiveButton(android.R.string.ok, new android.content.DialogInterface.OnClickListener() {
+                    @Override public void onClick(android.content.DialogInterface d, int w) {
+                        String name = in.getText().toString().trim();
+                        if (name.isEmpty()) name = cur.label;
+                        savePlaylist(cur.key, cur.label, name);
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void savePlaylist(String key, String label, final String name) {
+        scanFolder(key, label, new ScanDone() {
+            @Override public void onScan(List<MediaEntry> found, String error) {
+                loadLevel(); // restore listing (scanFolder changed status)
+                if (found.isEmpty()) {
+                    Toast.makeText(BrowseActivity.this,
+                            error != null ? error : getString(R.string.no_media_to_save),
+                            Toast.LENGTH_LONG).show();
+                    return;
+                }
+                FavoritesStore store = new FavoritesStore(BrowseActivity.this);
+                store.add(Favorite.playlist(store.newId(), name, found,
+                        PlaylistHolder.smbUser, PlaylistHolder.smbPass, PlaylistHolder.smbDomain));
+                Toast.makeText(BrowseActivity.this,
+                        getString(R.string.saved_playlist, name, found.size()),
+                        Toast.LENGTH_LONG).show();
+            }
+        });
     }
 
     private void launchPlayer(int startIndex) {
