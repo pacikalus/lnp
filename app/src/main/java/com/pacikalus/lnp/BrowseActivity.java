@@ -45,6 +45,7 @@ public class BrowseActivity extends AppCompatActivity implements BrowseEntryAdap
     private TextView titleView;
     private Button btnView;
     private Button btnPlayFolder;
+    private Button btnUp;
 
     private BrowseEntryAdapter adapter;
     private final List<DirEntry> entries = new ArrayList<>();
@@ -78,6 +79,7 @@ public class BrowseActivity extends AppCompatActivity implements BrowseEntryAdap
         titleView = findViewById(R.id.title);
         btnView = findViewById(R.id.btnView);
         btnPlayFolder = findViewById(R.id.btnPlayAll);
+        btnUp = findViewById(R.id.btnUp);
 
         adapter = new BrowseEntryAdapter(entries, this);
         applyLayoutManager();
@@ -88,6 +90,9 @@ public class BrowseActivity extends AppCompatActivity implements BrowseEntryAdap
         });
         btnPlayFolder.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { playCurrentFolder(); }
+        });
+        btnUp.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { goUp(); }
         });
 
         String mode = getIntent().getStringExtra(EXTRA_MODE);
@@ -113,9 +118,18 @@ public class BrowseActivity extends AppCompatActivity implements BrowseEntryAdap
 
     // --- Listing one level ---
 
+    /** Go up to the parent folder (same as Back, but a visible button). */
+    private void goUp() {
+        if (stack.size() > 1) {
+            stack.pop();
+            loadLevel();
+        }
+    }
+
     private void loadLevel() {
         final Level cur = stack.peek();
         if (cur == null) return;
+        btnUp.setVisibility(stack.size() > 1 ? View.VISIBLE : View.GONE);
         titleView.setText(cur.label);
         PlaylistHolder.title = cur.label;
         countView.setText("");
