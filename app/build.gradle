@@ -11,8 +11,8 @@ android {
         applicationId "com.pacikalus.lnp"
         minSdk 23
         targetSdk 30
-        versionCode 14
-        versionName "0.14"
+        versionCode 16
+        versionName "0.16"
         multiDexEnabled true
     }
 
