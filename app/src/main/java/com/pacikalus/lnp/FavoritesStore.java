@@ -16,10 +16,6 @@ public final class FavoritesStore {
     private static final String PREFS = "folderplay_favorites";
     private static final String KEY = "list";
 
-    // The default source seeded on first run.
-    private static final String DEFAULT_SMB_HOST = "192.168.2.10";
-    private static final String DEFAULT_SMB_SHARE = "Share";
-
     private final SharedPreferences prefs;
 
     public FavoritesStore(Context ctx) {
@@ -73,13 +69,4 @@ public final class FavoritesStore {
         return false;
     }
 
-    /** On first launch, seed the default black-ubuntu SMB share. */
-    public void seedIfEmpty() {
-        if (prefs.contains(KEY)) return;
-        List<Favorite> list = new ArrayList<>();
-        list.add(Favorite.smb(newId(),
-                DEFAULT_SMB_SHARE + " @ " + DEFAULT_SMB_HOST,
-                DEFAULT_SMB_HOST, DEFAULT_SMB_SHARE, ""));
-        saveAll(list);
-    }
 }

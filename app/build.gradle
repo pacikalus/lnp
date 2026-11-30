@@ -11,8 +11,8 @@ android {
         applicationId "com.pacikalus.lnp"
         minSdk 23
         targetSdk 30
-        versionCode 22
-        versionName "0.22"
+        versionCode 23
+        versionName "0.23"
         multiDexEnabled true
         ndk {
             abiFilters 'armeabi-v7a', 'arm64-v8a'

@@ -34,7 +34,6 @@ public class MainActivity extends AppCompatActivity implements FavoriteAdapter.L
         setContentView(R.layout.activity_main);
 
         store = new FavoritesStore(this);
-        store.seedIfEmpty();
 
         favList = findViewById(R.id.favList);
         empty = findViewById(R.id.empty);
