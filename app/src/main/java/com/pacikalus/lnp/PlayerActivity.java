@@ -1,6 +1,5 @@
 package com.pacikalus.lnp;
 
-import android.content.Context;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Toast;
@@ -11,7 +10,6 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.media3.common.C;
 import androidx.media3.common.Format;
 import androidx.media3.common.MediaItem;
-import androidx.media3.common.MimeTypes;
 import androidx.media3.common.Player;
 import androidx.media3.common.TrackSelectionOverride;
 import androidx.media3.common.Tracks;
@@ -19,18 +17,11 @@ import androidx.media3.common.util.UnstableApi;
 import androidx.media3.datasource.DataSource;
 import androidx.media3.datasource.DefaultDataSource;
 import androidx.media3.exoplayer.DefaultLoadControl;
-import androidx.media3.exoplayer.DefaultRenderersFactory;
 import androidx.media3.exoplayer.ExoPlayer;
-import androidx.media3.exoplayer.audio.AudioCapabilities;
-import androidx.media3.exoplayer.audio.AudioSink;
-import androidx.media3.exoplayer.audio.DefaultAudioSink;
-import androidx.media3.exoplayer.audio.ForwardingAudioSink;
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
 import androidx.media3.extractor.DefaultExtractorsFactory;
 import androidx.media3.extractor.mkv.MatroskaExtractor;
 import androidx.media3.ui.PlayerView;
-
-import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.NextRenderersFactory;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -86,28 +77,10 @@ public class PlayerActivity extends AppCompatActivity {
             finish();
             return;
         }
+        // ExoPlayer handles mainstream formats with hardware decoders. Anything it
+        // can't decode (AC3/DTS audio, DivX in .avi, ...) errors out and we hand
+        // off to the in-app libVLC engine (see onPlayerError -> openInVlc).
         ExoPlayer.Builder builder = new ExoPlayer.Builder(this);
-
-        // Hardware video + bundled FFmpeg software audio decoders (AC3/DTS/E-AC3,
-        // which this box can't decode natively). EXTENSION_RENDERER_MODE_ON keeps
-        // hardware decoders first (so 4K video stays hardware); the audio sink
-        // refuses AC3/DTS passthrough so those fall through to FFmpeg -> stereo PCM.
-        NextRenderersFactory renderers = new NextRenderersFactory(this) {
-            @Override
-            protected AudioSink buildAudioSink(Context context, boolean enableFloatOutput,
-                                               boolean enableAudioTrackPlaybackParams) {
-                // No-context builder so our stereo-only capabilities are pinned and
-                // NOT overridden by the dynamic AudioCapabilitiesReceiver (the box
-                // advertises 5.1 but can't open it). This forces a proper 5.1->stereo
-                // downmix of FFmpeg-decoded AC3/DTS, which the box CAN output.
-                return new DefaultAudioSink.Builder()
-                        .setAudioCapabilities(AudioCapabilities.DEFAULT_AUDIO_CAPABILITIES)
-                        .build();
-            }
-        };
-        renderers.setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON);
-        renderers.setEnableDecoderFallback(true);
-        builder.setRenderersFactory(renderers);
 
         builder.setLoadControl(new DefaultLoadControl.Builder()
                 .setBufferDurationsMs(
