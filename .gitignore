@@ -6,6 +6,11 @@
 # Local machine config (SDK path)
 local.properties
 
+# Release signing (never commit keystore or passwords)
+keystore.properties
+*.jks
+*.keystore
+
 # IDE
 .idea/
 *.iml
