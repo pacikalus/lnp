@@ -73,7 +73,25 @@ public final class SmbConnect {
         if (cached != null && cached.isConnected()) {
             return cached;
         }
-        // (Re)establish.
+        try {
+            return openShare(host, shareName, key);
+        } catch (Exception first) {
+            // The cached TCP connection may be half-open: smbj still thinks it's
+            // alive, but the next write fails ("Broken pipe"). This happens after
+            // a failed anonymous SRVSVC enumeration, which the server drops the
+            // socket on. Evict the dead connection and retry once, fresh.
+            resetConnection(host);
+            try {
+                return openShare(host, shareName, key);
+            } catch (IOException e) {
+                throw e;
+            } catch (Exception e) {
+                throw new IOException(e);
+            }
+        }
+    }
+
+    private static DiskShare openShare(String host, String shareName, String key) throws IOException {
         if (client == null) {
             client = new SMBClient(config());
         }
@@ -87,6 +105,20 @@ public final class SmbConnect {
     /** Drops the cached share so the next call reconnects (used after an I/O error). */
     public static synchronized void invalidate(String host, String shareName) {
         SHARES.remove(host + "|" + shareName);
+    }
+
+    /** Force-closes the TCP connection to a host and drops its cached shares, so the
+     *  next connect starts from a clean handshake. Used after a broken pipe or a
+     *  failed share enumeration that may have poisoned the socket. */
+    public static synchronized void resetConnection(String host) {
+        SHARES.keySet().removeIf(k -> k.startsWith(host + "|"));
+        if (client == null) return;
+        try {
+            Connection c = client.connect(host); // returns the cached (possibly dead) one
+            c.close();                           // close() evicts it from the client cache
+        } catch (Exception ignore) {
+            // nothing cached, or it was already gone
+        }
     }
 
     /** A fresh authenticated session to a host (TCP connection is reused by the client).

@@ -57,6 +57,9 @@ public final class SmbShares {
         } catch (Throwable t) {
             Log.w("LNP-SMB", "SRVSVC share enum failed for " + host + ": " + t);
             if (looksLikeAuth(t)) auth = true;
+            // The failed DCE/RPC call can leave the TCP connection half-open, so a
+            // following probe would fail with "Broken pipe". Start the probe fresh.
+            SmbConnect.resetConnection(host);
         }
 
         // 2) Fallback: probe common names if enumeration gave nothing.
