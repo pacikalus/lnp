@@ -332,10 +332,9 @@ public class BrowseActivity extends AppCompatActivity implements BrowseEntryAdap
     }
 
     private void launchPlayer(int startIndex) {
-        Intent i = new Intent(this, PlayerActivity.class);
+        Intent i = new Intent(this, VlcPlayerActivity.class);
         i.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        i.putExtra(PlayerActivity.EXTRA_START_INDEX, startIndex);
-        i.putExtra(PlayerActivity.EXTRA_IS_SMB, smbMode);
+        i.putExtra(VlcPlayerActivity.EXTRA_START_INDEX, startIndex);
         startActivity(i);
     }
 

@@ -22,13 +22,11 @@ Built for the living room: big focusable rows, D-pad navigation, and no accounts
   entry and **username/password login** are there too when needed.
 - **Folder browser.** Drill into folders, go **Up** a level, or hit **▶ Play This Folder**
   to play everything under it. View as a **list or icon grid**.
-- **Plays almost anything.** Mainstream formats play on the device's hardware decoders
-  (ExoPlayer). Anything it can't handle — **AC3 / DTS audio, DivX/Xvid in .avi**, etc. —
-  is played by a **built-in VLC engine** (libVLC), so you don't need any other app.
+- **Plays almost anything.** Everything plays in a **built-in VLC engine** (libVLC) —
+  including **AC3 / DTS audio and DivX/Xvid .avi** — so you don't need any other app.
 - **Multiple audio tracks.** Switch between languages (e.g. Rus / Eng dubs) right from the
-  player — the **🔊 Audio** button, or the remote's **MENU** button while in the VLC view.
-- **Smooth network streaming.** A read-ahead buffer and tuned loading keep high-bitrate
-  files playing over Wi-Fi/SMB.
+  player — the **🔊 Audio** button, or the remote's **MENU** button.
+- **Music-friendly.** Shows the song's title, artist and embedded cover art.
 
 ---
 
@@ -56,24 +54,23 @@ Built for the living room: big focusable rows, D-pad navigation, and no accounts
    folder; **List / Icons** switches the view.
 3. **Play:** press **▶ Play** on a folder (plays everything inside), **▶ Play This Folder**
    for the current level, or select a file.
-4. **In the player:**
-   - **OK** = play/pause, **◀ / ▶** = seek, **next / previous** moves through the playlist.
-   - **🔊 Audio** (in the control bar) = switch audio track / language.
-   - For files playing in the VLC engine: **MENU** opens the audio-track list.
+4. **In the player** (control bar at the bottom: title, progress, ⏮ ⏪ ⏯ ⏩ ⏭ 🔀 🔊):
+   - Bar hidden: **OK** = play/pause, **◀ / ▶** = back/forward 10 s, **▲ / ▼** = show the bar.
+   - Bar shown: the D-pad moves between buttons; **BACK** hides the bar.
+   - Remote media keys (play/pause, rewind/forward, next/previous) work any time.
+   - **🔊 Audio** or **MENU** = switch audio track / language.
 
 ---
 
 ## How it works (for the curious)
 
-LNP uses **two playback engines** and picks the right one automatically:
+LNP plays everything with an embedded **libVLC** engine: video uses the device's
+**hardware** decoders, and audio (including AC3/DTS) is decoded in-app to plain PCM, so it
+never depends on the box's audio passthrough (which on some Amlogic boxes breaks playback
+after pause/seek). libVLC reads `smb://` files directly.
 
-| Engine | Used for |
-| --- | --- |
-| **ExoPlayer** (AndroidX Media3) | Mainstream formats on the device's **hardware** decoders — efficient, low power. |
-| **libVLC** (embedded) | Anything ExoPlayer can't decode — AC3/DTS/E-AC3 audio, DivX/Xvid `.avi`, etc. |
-
-SMB access uses **smbj** (with DCE/RPC share enumeration), plus a custom seeking data
-source with a 1 MB read-ahead buffer so ExoPlayer streams smoothly over the network.
+Browsing and share discovery use **smbj** (with DCE/RPC share enumeration); song tags and
+cover art are read with Android's `MediaMetadataRetriever` over the same SMB connection.
 Favorites and credentials are stored only in the app's private storage on the device.
 
 ### Build from source
@@ -86,8 +83,8 @@ Standard Gradle Android project (Java, no Android Studio required):
 ```
 
 - Toolchain: AGP 8.6, Gradle 8.7, `compileSdk 35`, `minSdk 23`, Java 17.
-- Key dependencies: `androidx.media3` (ExoPlayer), `com.hierynomus:smbj`,
-  `com.rapid7.client:dcerpc`, `org.videolan.android:libvlc-all`.
+- Key dependencies: `org.videolan.android:libvlc-all`, `com.hierynomus:smbj`,
+  `com.rapid7.client:dcerpc`.
 - Release signing reads from `app/keystore.properties` (gitignored); without it, the
   release build falls back to the debug key.
 

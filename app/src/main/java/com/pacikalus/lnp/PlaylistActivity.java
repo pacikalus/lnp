@@ -106,9 +106,9 @@ public class PlaylistActivity extends AppCompatActivity implements PlaylistItemA
         }
 
         PlaylistHolder.set(fav.label, playlist);
-        Intent i = new Intent(this, PlayerActivity.class);
-        i.putExtra(PlayerActivity.EXTRA_START_INDEX, shuffle ? 0 : startIndex);
-        i.putExtra(PlayerActivity.EXTRA_IS_SMB, smb);
+        Intent i = new Intent(this, VlcPlayerActivity.class);
+        i.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        i.putExtra(VlcPlayerActivity.EXTRA_START_INDEX, shuffle ? 0 : startIndex);
         startActivity(i);
     }
 }

@@ -15,8 +15,7 @@ import java.util.Map;
 /**
  * Shared SMB connection manager. Keeps ONE persistent client/connection/session/
  * share per host+share for the whole process, reused by the scanner, the folder
- * lister and the player's data source. This is what fixes playback buffering:
- * without it, every ExoPlayer open()/seek/rebuffer did a full SMB handshake.
+ * lister and the cover-art reader.
  *
  * On Android, negotiating SMB3 with an anonymous session makes smbj try to derive
  * signing/encryption keys from a null session key ("SecretKey.getEncoded() on a

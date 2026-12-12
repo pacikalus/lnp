@@ -16,7 +16,7 @@ import java.util.List;
 
 /**
  * Recursively lists an SMB (CIFS) share and collects every audio/video file,
- * addressing each as an smb://host/share/path URI that {@link SmbDataSource}
+ * addressing each as an smb://host/share/path URI that the libVLC player
  * can open for playback. Connects as guest/anonymous, SMB2/3.
  */
 public final class SmbScanner {
